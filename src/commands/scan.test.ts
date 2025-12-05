@@ -20,7 +20,7 @@ describe('scan command', () => {
 
   describe('scanCommand', () => {
     it('should run all scans by default', async () => {
-      vi.mocked(scanners.runAllScans).mockResolvedValue({
+      (scanners.runAllScans as vi.Mock).mockResolvedValue({
         results: [
           {
             category: {
@@ -49,7 +49,7 @@ describe('scan command', () => {
     });
 
     it('should run specific category scan', async () => {
-      vi.mocked(scanners.runScans).mockResolvedValue({
+      (scanners.runScans as vi.Mock).mockResolvedValue({
         results: [
           {
             category: {

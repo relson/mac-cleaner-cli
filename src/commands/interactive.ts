@@ -1,6 +1,6 @@
 import chalk from 'chalk';
 import confirm from '@inquirer/confirm';
-import checkbox from '@inquirer/checkbox';
+import { customCheckbox, QUIT } from '../utils/custom-checkbox.js';
 import type { CategoryId, CleanSummary, CleanableItem, ScanResult, SafetyLevel } from '../types.js';
 import { runAllScans, getScanner, getAllScanners } from '../scanners/index.js';
 import { formatSize, createScanProgress, createCleanProgress } from '../utils/index.js';
@@ -146,8 +146,8 @@ async function selectItemsInteractively(
     };
   });
 
-  const selectedCategories = await checkbox<CategoryId>({
-    message: 'Select categories to clean (space to toggle, enter to confirm):',
+  const selectedCategories = await customCheckbox<CategoryId>({
+    message: 'Select categories to clean:',
     choices: choices.map((c) => ({
       name: c.name,
       value: c.value as CategoryId,
@@ -155,6 +155,11 @@ async function selectItemsInteractively(
     })),
     pageSize: 15,
   });
+
+  if (selectedCategories === QUIT) {
+    console.log(chalk.yellow('\nAborted. No changes made.\n'));
+    process.exit(0);
+  }
 
   const selectedResults = results.filter((r) => selectedCategories.includes(r.category.id));
   const selectedItems: { categoryId: CategoryId; items: CleanableItem[] }[] = [];
@@ -175,11 +180,16 @@ async function selectItemsInteractively(
         checked: false,
       }));
 
-      const selectedPaths = await checkbox<string>({
+      const selectedPaths = await customCheckbox<string>({
         message: `Select items from ${result.category.name}:`,
         choices: itemChoices,
         pageSize: 10,
       });
+
+      if (selectedPaths === QUIT) {
+        console.log(chalk.yellow('\nAborted. No changes made.\n'));
+        process.exit(0);
+      }
 
       const selectedItemsList = result.items.filter((i) => selectedPaths.includes(i.path));
 

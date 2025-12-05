@@ -1,9 +1,7 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { DockerScanner } from './docker.js';
 
-const { mockExecAsync } = vi.hoisted(() => {
-  return { mockExecAsync: vi.fn() };
-});
+const mockExecAsync = vi.fn();
 
 vi.mock('child_process', () => ({
   exec: vi.fn(),

@@ -27,7 +27,7 @@ describe('maintenance command', () => {
   });
 
   it('should flush DNS cache when --dns specified', async () => {
-    vi.mocked(maintenance.flushDnsCache).mockResolvedValue({
+    (maintenance.flushDnsCache as vi.Mock).mockResolvedValue({
       success: true,
       message: 'DNS cache flushed',
     });
@@ -42,7 +42,7 @@ describe('maintenance command', () => {
   });
 
   it('should free purgeable space when --purgeable specified', async () => {
-    vi.mocked(maintenance.freePurgeableSpace).mockResolvedValue({
+    (maintenance.freePurgeableSpace as vi.Mock).mockResolvedValue({
       success: true,
       message: 'Purgeable space freed',
     });
@@ -57,11 +57,11 @@ describe('maintenance command', () => {
   });
 
   it('should run both tasks when both flags specified', async () => {
-    vi.mocked(maintenance.flushDnsCache).mockResolvedValue({
+    (maintenance.flushDnsCache as vi.Mock).mockResolvedValue({
       success: true,
       message: 'DNS cache flushed',
     });
-    vi.mocked(maintenance.freePurgeableSpace).mockResolvedValue({
+    (maintenance.freePurgeableSpace as vi.Mock).mockResolvedValue({
       success: true,
       message: 'Purgeable space freed',
     });
@@ -77,7 +77,7 @@ describe('maintenance command', () => {
   });
 
   it('should handle failed tasks', async () => {
-    vi.mocked(maintenance.flushDnsCache).mockResolvedValue({
+    (maintenance.flushDnsCache as vi.Mock).mockResolvedValue({
       success: false,
       message: 'Failed to flush DNS cache',
       error: 'Permission denied',

@@ -67,7 +67,7 @@ describe('clean command', () => {
   });
 
   it('should return null when nothing to clean', async () => {
-    vi.mocked(scanners.runAllScans).mockResolvedValue({
+    (scanners.runAllScans as vi.Mock).mockResolvedValue({
       results: [],
       totalSize: 0,
       totalItems: 0,
@@ -84,7 +84,7 @@ describe('clean command', () => {
   });
 
   it('should skip risky categories without --unsafe', async () => {
-    vi.mocked(scanners.runAllScans).mockResolvedValue({
+    (scanners.runAllScans as vi.Mock).mockResolvedValue({
       results: [
         {
           category: downloadsCategory,
@@ -107,7 +107,7 @@ describe('clean command', () => {
   });
 
   it('should skip risky categories without safety note', async () => {
-    vi.mocked(scanners.runAllScans).mockResolvedValue({
+    (scanners.runAllScans as vi.Mock).mockResolvedValue({
       results: [
         {
           category: riskyNoNoteCategory,
@@ -140,7 +140,7 @@ describe('clean command', () => {
       }),
     };
 
-    vi.mocked(scanners.runAllScans).mockResolvedValue({
+    (scanners.runAllScans as vi.Mock).mockResolvedValue({
       results: [
         {
           category: trashCategory,
@@ -152,7 +152,7 @@ describe('clean command', () => {
       totalItems: 1,
     });
 
-    vi.mocked(scanners.getScanner).mockReturnValue(mockScanner as unknown as ReturnType<typeof scanners.getScanner>);
+    (scanners.getScanner as vi.Mock).mockReturnValue(mockScanner as unknown as ReturnType<typeof scanners.getScanner>);
 
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
@@ -176,7 +176,7 @@ describe('clean command', () => {
       }),
     };
 
-    vi.mocked(scanners.runAllScans).mockResolvedValue({
+    (scanners.runAllScans as vi.Mock).mockResolvedValue({
       results: [
         {
           category: trashCategory,
@@ -188,7 +188,7 @@ describe('clean command', () => {
       totalItems: 1,
     });
 
-    vi.mocked(scanners.getScanner).mockReturnValue(mockScanner as unknown as ReturnType<typeof scanners.getScanner>);
+    (scanners.getScanner as vi.Mock).mockReturnValue(mockScanner as unknown as ReturnType<typeof scanners.getScanner>);
 
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
@@ -202,7 +202,7 @@ describe('clean command', () => {
   });
 
   it('should cancel when user declines confirmation', async () => {
-    vi.mocked(scanners.runAllScans).mockResolvedValue({
+    (scanners.runAllScans as vi.Mock).mockResolvedValue({
       results: [
         {
           category: trashCategory,
@@ -214,7 +214,7 @@ describe('clean command', () => {
       totalItems: 1,
     });
 
-    vi.mocked(inquirerPrompts.confirm).mockResolvedValue(false);
+    (inquirerPrompts.confirm as vi.Mock).mockResolvedValue(false);
 
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
@@ -227,7 +227,7 @@ describe('clean command', () => {
   });
 
   it('should return null when no items selected interactively', async () => {
-    vi.mocked(scanners.runAllScans).mockResolvedValue({
+    (scanners.runAllScans as vi.Mock).mockResolvedValue({
       results: [
         {
           category: trashCategory,
@@ -239,7 +239,7 @@ describe('clean command', () => {
       totalItems: 1,
     });
 
-    vi.mocked(inquirerPrompts.checkbox).mockResolvedValue([]);
+    (inquirerPrompts.checkbox as vi.Mock).mockResolvedValue([]);
 
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
@@ -263,7 +263,7 @@ describe('clean command', () => {
       }),
     };
 
-    vi.mocked(scanners.runAllScans).mockResolvedValue({
+    (scanners.runAllScans as vi.Mock).mockResolvedValue({
       results: [
         {
           category: trashCategory,
@@ -275,7 +275,7 @@ describe('clean command', () => {
       totalItems: 1,
     });
 
-    vi.mocked(scanners.getScanner).mockReturnValue(mockScanner as unknown as ReturnType<typeof scanners.getScanner>);
+    (scanners.getScanner as vi.Mock).mockReturnValue(mockScanner as unknown as ReturnType<typeof scanners.getScanner>);
 
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
@@ -299,7 +299,7 @@ describe('clean command', () => {
       }),
     };
 
-    vi.mocked(scanners.runAllScans).mockResolvedValue({
+    (scanners.runAllScans as vi.Mock).mockResolvedValue({
       results: [
         {
           category: largeFilesCategory,
@@ -311,11 +311,11 @@ describe('clean command', () => {
       totalItems: 1,
     });
 
-    vi.mocked(scanners.getScanner).mockReturnValue(mockScanner as unknown as ReturnType<typeof scanners.getScanner>);
-    vi.mocked(inquirerPrompts.checkbox)
+    (scanners.getScanner as vi.Mock).mockReturnValue(mockScanner as unknown as ReturnType<typeof scanners.getScanner>);
+    (inquirerPrompts.checkbox as vi.Mock)
       .mockResolvedValueOnce(['large-files'])
       .mockResolvedValueOnce(['/test/large.bin']);
-    vi.mocked(inquirerPrompts.confirm).mockResolvedValue(true);
+    (inquirerPrompts.confirm as vi.Mock).mockResolvedValue(true);
 
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
@@ -339,7 +339,7 @@ describe('clean command', () => {
       }),
     };
 
-    vi.mocked(scanners.runAllScans).mockResolvedValue({
+    (scanners.runAllScans as vi.Mock).mockResolvedValue({
       results: [
         {
           category: downloadsCategory,
@@ -351,11 +351,11 @@ describe('clean command', () => {
       totalItems: 1,
     });
 
-    vi.mocked(scanners.getScanner).mockReturnValue(mockScanner as unknown as ReturnType<typeof scanners.getScanner>);
-    vi.mocked(inquirerPrompts.checkbox)
+    (scanners.getScanner as vi.Mock).mockReturnValue(mockScanner as unknown as ReturnType<typeof scanners.getScanner>);
+    (inquirerPrompts.checkbox as vi.Mock)
       .mockResolvedValueOnce(['downloads'])
       .mockResolvedValueOnce(['/test/file.zip']);
-    vi.mocked(inquirerPrompts.confirm).mockResolvedValue(true);
+    (inquirerPrompts.confirm as vi.Mock).mockResolvedValue(true);
 
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
@@ -368,7 +368,7 @@ describe('clean command', () => {
   });
 
   it('should skip items when none selected from risky category', async () => {
-    vi.mocked(scanners.runAllScans).mockResolvedValue({
+    (scanners.runAllScans as vi.Mock).mockResolvedValue({
       results: [
         {
           category: largeFilesCategory,
@@ -380,7 +380,7 @@ describe('clean command', () => {
       totalItems: 1,
     });
 
-    vi.mocked(inquirerPrompts.checkbox)
+    (inquirerPrompts.checkbox as vi.Mock)
       .mockResolvedValueOnce(['large-files'])
       .mockResolvedValueOnce([]);
 
@@ -406,7 +406,7 @@ describe('clean command', () => {
       }),
     };
 
-    vi.mocked(scanners.runAllScans).mockResolvedValue({
+    (scanners.runAllScans as vi.Mock).mockResolvedValue({
       results: [
         {
           category: trashCategory,
@@ -418,9 +418,9 @@ describe('clean command', () => {
       totalItems: 1,
     });
 
-    vi.mocked(scanners.getScanner).mockReturnValue(mockScanner as unknown as ReturnType<typeof scanners.getScanner>);
-    vi.mocked(inquirerPrompts.checkbox).mockResolvedValue(['trash']);
-    vi.mocked(inquirerPrompts.confirm).mockResolvedValue(true);
+    (scanners.getScanner as vi.Mock).mockReturnValue(mockScanner as unknown as ReturnType<typeof scanners.getScanner>);
+    (inquirerPrompts.checkbox as vi.Mock).mockResolvedValue(['trash']);
+    (inquirerPrompts.confirm as vi.Mock).mockResolvedValue(true);
 
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
@@ -451,7 +451,7 @@ describe('clean command', () => {
       }),
     };
 
-    vi.mocked(scanners.runAllScans).mockResolvedValue({
+    (scanners.runAllScans as vi.Mock).mockResolvedValue({
       results: [
         {
           category: iosCategory,
@@ -463,11 +463,11 @@ describe('clean command', () => {
       totalItems: 1,
     });
 
-    vi.mocked(scanners.getScanner).mockReturnValue(mockScanner as unknown as ReturnType<typeof scanners.getScanner>);
-    vi.mocked(inquirerPrompts.checkbox)
+    (scanners.getScanner as vi.Mock).mockReturnValue(mockScanner as unknown as ReturnType<typeof scanners.getScanner>);
+    (inquirerPrompts.checkbox as vi.Mock)
       .mockResolvedValueOnce(['ios-backups'])
       .mockResolvedValueOnce(['/test/backup']);
-    vi.mocked(inquirerPrompts.confirm).mockResolvedValue(true);
+    (inquirerPrompts.confirm as vi.Mock).mockResolvedValue(true);
 
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 

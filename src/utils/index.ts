@@ -5,4 +5,5 @@ export * from './progress.js';
 export * from './backup.js';
 export * from './config.js';
 export * from './hash.js';
+export * from './custom-checkbox.js';
 

@@ -4,9 +4,7 @@ import { join } from 'path';
 import { tmpdir } from 'os';
 import { HomebrewScanner } from './homebrew.js';
 
-const { mockExecAsync } = vi.hoisted(() => {
-  return { mockExecAsync: vi.fn() };
-});
+const mockExecAsync = vi.fn();
 
 vi.mock('child_process', () => ({
   exec: vi.fn(),

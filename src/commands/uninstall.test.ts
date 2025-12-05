@@ -24,18 +24,14 @@ vi.mock('@inquirer/checkbox', () => ({
   default: vi.fn().mockResolvedValue([]),
 }));
 
-vi.mock('fs/promises', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('fs/promises')>();
-  return {
-    ...actual,
-    readdir: vi.fn().mockResolvedValue([]),
-    stat: vi.fn().mockResolvedValue({
-      isDirectory: () => true,
-      mtime: new Date(),
-    }),
-    rm: vi.fn().mockResolvedValue(undefined),
-  };
-});
+vi.mock('fs/promises', () => ({
+  readdir: vi.fn().mockResolvedValue([]),
+  stat: vi.fn().mockResolvedValue({
+    isDirectory: () => true,
+    mtime: new Date(),
+  }),
+  rm: vi.fn().mockResolvedValue(undefined),
+}));
 
 import { uninstallCommand } from './uninstall.js';
 import * as utils from '../utils/index.js';
@@ -62,7 +58,7 @@ describe('uninstall command', () => {
   });
 
   it('should display message when no apps found', async () => {
-    vi.mocked(utils.exists).mockResolvedValue(false);
+    (utils.exists as vi.Mock).mockResolvedValue(false);
 
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
@@ -74,14 +70,14 @@ describe('uninstall command', () => {
   });
 
   it('should display apps when found', async () => {
-    vi.mocked(utils.exists).mockResolvedValue(true);
-    vi.mocked(utils.getSize).mockResolvedValue(1000000);
-    vi.mocked(fsPromises.readdir).mockResolvedValue(['TestApp.app'] as unknown as Awaited<ReturnType<typeof fsPromises.readdir>>);
-    vi.mocked(fsPromises.stat).mockResolvedValue({
+    (utils.exists as vi.Mock).mockResolvedValue(true);
+    (utils.getSize as vi.Mock).mockResolvedValue(1000000);
+    (fsPromises.readdir as vi.Mock).mockResolvedValue(['TestApp.app'] as unknown as Awaited<ReturnType<typeof fsPromises.readdir>>);
+    (fsPromises.stat as vi.Mock).mockResolvedValue({
       isDirectory: () => true,
       mtime: new Date(),
     } as Awaited<ReturnType<typeof fsPromises.stat>>);
-    vi.mocked(inquirerPrompts.checkbox).mockResolvedValue([]);
+    (inquirerPrompts.checkbox as vi.Mock).mockResolvedValue([]);
 
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
@@ -93,14 +89,14 @@ describe('uninstall command', () => {
   });
 
   it('should handle dry run', async () => {
-    vi.mocked(utils.exists).mockResolvedValue(true);
-    vi.mocked(utils.getSize).mockResolvedValue(1000000);
-    vi.mocked(fsPromises.readdir).mockResolvedValue(['TestApp.app'] as unknown as Awaited<ReturnType<typeof fsPromises.readdir>>);
-    vi.mocked(fsPromises.stat).mockResolvedValue({
+    (utils.exists as vi.Mock).mockResolvedValue(true);
+    (utils.getSize as vi.Mock).mockResolvedValue(1000000);
+    (fsPromises.readdir as vi.Mock).mockResolvedValue(['TestApp.app'] as unknown as Awaited<ReturnType<typeof fsPromises.readdir>>);
+    (fsPromises.stat as vi.Mock).mockResolvedValue({
       isDirectory: () => true,
       mtime: new Date(),
     } as Awaited<ReturnType<typeof fsPromises.stat>>);
-    vi.mocked(inquirerPrompts.checkbox).mockResolvedValue(['TestApp']);
+    (inquirerPrompts.checkbox as vi.Mock).mockResolvedValue(['TestApp']);
 
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
@@ -113,15 +109,15 @@ describe('uninstall command', () => {
   });
 
   it('should cancel when user declines', async () => {
-    vi.mocked(utils.exists).mockResolvedValue(true);
-    vi.mocked(utils.getSize).mockResolvedValue(1000000);
-    vi.mocked(fsPromises.readdir).mockResolvedValue(['TestApp.app'] as unknown as Awaited<ReturnType<typeof fsPromises.readdir>>);
-    vi.mocked(fsPromises.stat).mockResolvedValue({
+    (utils.exists as vi.Mock).mockResolvedValue(true);
+    (utils.getSize as vi.Mock).mockResolvedValue(1000000);
+    (fsPromises.readdir as vi.Mock).mockResolvedValue(['TestApp.app'] as unknown as Awaited<ReturnType<typeof fsPromises.readdir>>);
+    (fsPromises.stat as vi.Mock).mockResolvedValue({
       isDirectory: () => true,
       mtime: new Date(),
     } as Awaited<ReturnType<typeof fsPromises.stat>>);
-    vi.mocked(inquirerPrompts.checkbox).mockResolvedValue(['TestApp']);
-    vi.mocked(inquirerPrompts.confirm).mockResolvedValue(false);
+    (inquirerPrompts.checkbox as vi.Mock).mockResolvedValue(['TestApp']);
+    (inquirerPrompts.confirm as vi.Mock).mockResolvedValue(false);
 
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
@@ -133,15 +129,15 @@ describe('uninstall command', () => {
   });
 
   it('should uninstall when confirmed', async () => {
-    vi.mocked(utils.exists).mockResolvedValue(true);
-    vi.mocked(utils.getSize).mockResolvedValue(1000000);
-    vi.mocked(fsPromises.readdir).mockResolvedValue(['TestApp.app'] as unknown as Awaited<ReturnType<typeof fsPromises.readdir>>);
-    vi.mocked(fsPromises.stat).mockResolvedValue({
+    (utils.exists as vi.Mock).mockResolvedValue(true);
+    (utils.getSize as vi.Mock).mockResolvedValue(1000000);
+    (fsPromises.readdir as vi.Mock).mockResolvedValue(['TestApp.app'] as unknown as Awaited<ReturnType<typeof fsPromises.readdir>>);
+    (fsPromises.stat as vi.Mock).mockResolvedValue({
       isDirectory: () => true,
       mtime: new Date(),
     } as Awaited<ReturnType<typeof fsPromises.stat>>);
-    vi.mocked(inquirerPrompts.checkbox).mockResolvedValue(['TestApp']);
-    vi.mocked(inquirerPrompts.confirm).mockResolvedValue(true);
+    (inquirerPrompts.checkbox as vi.Mock).mockResolvedValue(['TestApp']);
+    (inquirerPrompts.confirm as vi.Mock).mockResolvedValue(true);
 
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
@@ -154,14 +150,14 @@ describe('uninstall command', () => {
   });
 
   it('should uninstall with --yes flag', async () => {
-    vi.mocked(utils.exists).mockResolvedValue(true);
-    vi.mocked(utils.getSize).mockResolvedValue(1000000);
-    vi.mocked(fsPromises.readdir).mockResolvedValue(['TestApp.app'] as unknown as Awaited<ReturnType<typeof fsPromises.readdir>>);
-    vi.mocked(fsPromises.stat).mockResolvedValue({
+    (utils.exists as vi.Mock).mockResolvedValue(true);
+    (utils.getSize as vi.Mock).mockResolvedValue(1000000);
+    (fsPromises.readdir as vi.Mock).mockResolvedValue(['TestApp.app'] as unknown as Awaited<ReturnType<typeof fsPromises.readdir>>);
+    (fsPromises.stat as vi.Mock).mockResolvedValue({
       isDirectory: () => true,
       mtime: new Date(),
     } as Awaited<ReturnType<typeof fsPromises.stat>>);
-    vi.mocked(inquirerPrompts.checkbox).mockResolvedValue(['TestApp']);
+    (inquirerPrompts.checkbox as vi.Mock).mockResolvedValue(['TestApp']);
 
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
@@ -174,15 +170,15 @@ describe('uninstall command', () => {
   });
 
   it('should handle errors during uninstall', async () => {
-    vi.mocked(utils.exists).mockResolvedValue(true);
-    vi.mocked(utils.getSize).mockResolvedValue(1000000);
-    vi.mocked(fsPromises.readdir).mockResolvedValue(['TestApp.app'] as unknown as Awaited<ReturnType<typeof fsPromises.readdir>>);
-    vi.mocked(fsPromises.stat).mockResolvedValue({
+    (utils.exists as vi.Mock).mockResolvedValue(true);
+    (utils.getSize as vi.Mock).mockResolvedValue(1000000);
+    (fsPromises.readdir as vi.Mock).mockResolvedValue(['TestApp.app'] as unknown as Awaited<ReturnType<typeof fsPromises.readdir>>);
+    (fsPromises.stat as vi.Mock).mockResolvedValue({
       isDirectory: () => true,
       mtime: new Date(),
     } as Awaited<ReturnType<typeof fsPromises.stat>>);
-    vi.mocked(inquirerPrompts.checkbox).mockResolvedValue(['TestApp']);
-    vi.mocked(fsPromises.rm).mockRejectedValue(new Error('Permission denied'));
+    (inquirerPrompts.checkbox as vi.Mock).mockResolvedValue(['TestApp']);
+    (fsPromises.rm as vi.Mock).mockRejectedValue(new Error('Permission denied'));
 
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
@@ -194,14 +190,14 @@ describe('uninstall command', () => {
   });
 
   it('should handle noProgress option', async () => {
-    vi.mocked(utils.exists).mockResolvedValue(true);
-    vi.mocked(utils.getSize).mockResolvedValue(1000000);
-    vi.mocked(fsPromises.readdir).mockResolvedValue(['TestApp.app'] as unknown as Awaited<ReturnType<typeof fsPromises.readdir>>);
-    vi.mocked(fsPromises.stat).mockResolvedValue({
+    (utils.exists as vi.Mock).mockResolvedValue(true);
+    (utils.getSize as vi.Mock).mockResolvedValue(1000000);
+    (fsPromises.readdir as vi.Mock).mockResolvedValue(['TestApp.app'] as unknown as Awaited<ReturnType<typeof fsPromises.readdir>>);
+    (fsPromises.stat as vi.Mock).mockResolvedValue({
       isDirectory: () => true,
       mtime: new Date(),
     } as Awaited<ReturnType<typeof fsPromises.stat>>);
-    vi.mocked(inquirerPrompts.checkbox).mockResolvedValue(['TestApp']);
+    (inquirerPrompts.checkbox as vi.Mock).mockResolvedValue(['TestApp']);
 
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
@@ -213,14 +209,14 @@ describe('uninstall command', () => {
   });
 
   it('should find apps in both Application directories', async () => {
-    vi.mocked(utils.exists).mockResolvedValue(true);
-    vi.mocked(utils.getSize).mockResolvedValue(500000);
-    vi.mocked(fsPromises.readdir).mockResolvedValue(['App1.app', 'App2.app'] as unknown as Awaited<ReturnType<typeof fsPromises.readdir>>);
-    vi.mocked(fsPromises.stat).mockResolvedValue({
+    (utils.exists as vi.Mock).mockResolvedValue(true);
+    (utils.getSize as vi.Mock).mockResolvedValue(500000);
+    (fsPromises.readdir as vi.Mock).mockResolvedValue(['App1.app', 'App2.app'] as unknown as Awaited<ReturnType<typeof fsPromises.readdir>>);
+    (fsPromises.stat as vi.Mock).mockResolvedValue({
       isDirectory: () => true,
       mtime: new Date(),
     } as Awaited<ReturnType<typeof fsPromises.stat>>);
-    vi.mocked(inquirerPrompts.checkbox).mockResolvedValue([]);
+    (inquirerPrompts.checkbox as vi.Mock).mockResolvedValue([]);
 
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
@@ -233,14 +229,14 @@ describe('uninstall command', () => {
   });
 
   it('should skip non-.app entries', async () => {
-    vi.mocked(utils.exists).mockResolvedValue(true);
-    vi.mocked(utils.getSize).mockResolvedValue(500000);
-    vi.mocked(fsPromises.readdir).mockResolvedValue(['NotAnApp.txt', 'ActualApp.app'] as unknown as Awaited<ReturnType<typeof fsPromises.readdir>>);
-    vi.mocked(fsPromises.stat).mockResolvedValue({
+    (utils.exists as vi.Mock).mockResolvedValue(true);
+    (utils.getSize as vi.Mock).mockResolvedValue(500000);
+    (fsPromises.readdir as vi.Mock).mockResolvedValue(['NotAnApp.txt', 'ActualApp.app'] as unknown as Awaited<ReturnType<typeof fsPromises.readdir>>);
+    (fsPromises.stat as vi.Mock).mockResolvedValue({
       isDirectory: () => true,
       mtime: new Date(),
     } as Awaited<ReturnType<typeof fsPromises.stat>>);
-    vi.mocked(inquirerPrompts.checkbox).mockResolvedValue([]);
+    (inquirerPrompts.checkbox as vi.Mock).mockResolvedValue([]);
 
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 

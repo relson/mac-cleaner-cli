@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { interactiveCommand } from './interactive.js';
 import * as scanners from '../scanners/index.js';
 import * as inquirerConfirm from '@inquirer/confirm';
-import * as inquirerCheckbox from '@inquirer/checkbox';
+import { customCheckbox, QUIT } from '../utils/custom-checkbox.js';
 import type { Category } from '../types.js';
 
 vi.mock('../scanners/index.js', () => ({
@@ -15,13 +15,14 @@ vi.mock('@inquirer/confirm', () => ({
   default: vi.fn(),
 }));
 
-vi.mock('@inquirer/checkbox', () => ({
-  default: vi.fn(),
+vi.mock('../utils/custom-checkbox.js', () => ({
+  customCheckbox: vi.fn(),
+  QUIT: Symbol('quit'),
 }));
 
 const inquirerPrompts = {
   confirm: inquirerConfirm.default,
-  checkbox: inquirerCheckbox.default,
+  checkbox: customCheckbox,
 };
 
 const trashCategory: Category = {
@@ -59,7 +60,7 @@ describe('interactive command', () => {
   });
 
   it('should return null when nothing to clean', async () => {
-    vi.mocked(scanners.runAllScans).mockResolvedValue({
+    (scanners.runAllScans as vi.Mock).mockResolvedValue({
       results: [],
       totalSize: 0,
       totalItems: 0,
@@ -76,7 +77,7 @@ describe('interactive command', () => {
   });
 
   it('should hide risky categories by default', async () => {
-    vi.mocked(scanners.runAllScans).mockResolvedValue({
+    (scanners.runAllScans as vi.Mock).mockResolvedValue({
       results: [
         {
           category: downloadsCategory,
@@ -99,7 +100,7 @@ describe('interactive command', () => {
   });
 
   it('should return null when no items selected', async () => {
-    vi.mocked(scanners.runAllScans).mockResolvedValue({
+    (scanners.runAllScans as vi.Mock).mockResolvedValue({
       results: [
         {
           category: trashCategory,
@@ -111,7 +112,7 @@ describe('interactive command', () => {
       totalItems: 1,
     });
 
-    vi.mocked(inquirerPrompts.checkbox).mockResolvedValue([]);
+    (inquirerPrompts.checkbox as vi.Mock).mockResolvedValue([]);
 
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
@@ -124,7 +125,7 @@ describe('interactive command', () => {
   });
 
   it('should cancel when user declines confirmation', async () => {
-    vi.mocked(scanners.runAllScans).mockResolvedValue({
+    (scanners.runAllScans as vi.Mock).mockResolvedValue({
       results: [
         {
           category: trashCategory,
@@ -136,8 +137,8 @@ describe('interactive command', () => {
       totalItems: 1,
     });
 
-    vi.mocked(inquirerPrompts.checkbox).mockResolvedValue(['trash']);
-    vi.mocked(inquirerPrompts.confirm).mockResolvedValue(false);
+    (inquirerPrompts.checkbox as vi.Mock).mockResolvedValue(['trash']);
+    (inquirerPrompts.confirm as vi.Mock).mockResolvedValue(false);
 
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
@@ -161,7 +162,7 @@ describe('interactive command', () => {
       }),
     };
 
-    vi.mocked(scanners.runAllScans).mockResolvedValue({
+    (scanners.runAllScans as vi.Mock).mockResolvedValue({
       results: [
         {
           category: trashCategory,
@@ -173,9 +174,9 @@ describe('interactive command', () => {
       totalItems: 1,
     });
 
-    vi.mocked(scanners.getScanner).mockReturnValue(mockScanner as unknown as ReturnType<typeof scanners.getScanner>);
-    vi.mocked(inquirerPrompts.checkbox).mockResolvedValue(['trash']);
-    vi.mocked(inquirerPrompts.confirm).mockResolvedValue(true);
+    (scanners.getScanner as vi.Mock).mockReturnValue(mockScanner as unknown as ReturnType<typeof scanners.getScanner>);
+    (inquirerPrompts.checkbox as vi.Mock).mockResolvedValue(['trash']);
+    (inquirerPrompts.confirm as vi.Mock).mockResolvedValue(true);
 
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
@@ -200,7 +201,7 @@ describe('interactive command', () => {
       }),
     };
 
-    vi.mocked(scanners.runAllScans).mockResolvedValue({
+    (scanners.runAllScans as vi.Mock).mockResolvedValue({
       results: [
         {
           category: downloadsCategory,
@@ -212,11 +213,11 @@ describe('interactive command', () => {
       totalItems: 1,
     });
 
-    vi.mocked(scanners.getScanner).mockReturnValue(mockScanner as unknown as ReturnType<typeof scanners.getScanner>);
-    vi.mocked(inquirerPrompts.checkbox)
+    (scanners.getScanner as vi.Mock).mockReturnValue(mockScanner as unknown as ReturnType<typeof scanners.getScanner>);
+    (inquirerPrompts.checkbox as vi.Mock)
       .mockResolvedValueOnce(['downloads'])
       .mockResolvedValueOnce(['/test']);
-    vi.mocked(inquirerPrompts.confirm).mockResolvedValue(true);
+    (inquirerPrompts.confirm as vi.Mock).mockResolvedValue(true);
 
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
@@ -239,7 +240,7 @@ describe('interactive command', () => {
       }),
     };
 
-    vi.mocked(scanners.runAllScans).mockResolvedValue({
+    (scanners.runAllScans as vi.Mock).mockResolvedValue({
       results: [
         {
           category: largeFilesCategory,
@@ -247,15 +248,14 @@ describe('interactive command', () => {
           totalSize: 5000,
         },
       ],
-      totalSize: 5000,
       totalItems: 1,
     });
 
-    vi.mocked(scanners.getScanner).mockReturnValue(mockScanner as unknown as ReturnType<typeof scanners.getScanner>);
-    vi.mocked(inquirerPrompts.checkbox)
+    (scanners.getScanner as vi.Mock).mockReturnValue(mockScanner as unknown as ReturnType<typeof scanners.getScanner>);
+    (inquirerPrompts.checkbox as vi.Mock)
       .mockResolvedValueOnce(['large-files'])
       .mockResolvedValueOnce(['/test/large.bin']);
-    vi.mocked(inquirerPrompts.confirm).mockResolvedValue(true);
+    (inquirerPrompts.confirm as vi.Mock).mockResolvedValue(true);
 
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
@@ -279,7 +279,7 @@ describe('interactive command', () => {
       }),
     };
 
-    vi.mocked(scanners.runAllScans).mockResolvedValue({
+    (scanners.runAllScans as vi.Mock).mockResolvedValue({
       results: [
         {
           category: trashCategory,
@@ -291,9 +291,9 @@ describe('interactive command', () => {
       totalItems: 1,
     });
 
-    vi.mocked(scanners.getScanner).mockReturnValue(mockScanner as unknown as ReturnType<typeof scanners.getScanner>);
-    vi.mocked(inquirerPrompts.checkbox).mockResolvedValue(['trash']);
-    vi.mocked(inquirerPrompts.confirm).mockResolvedValue(true);
+    (scanners.getScanner as vi.Mock).mockReturnValue(mockScanner as unknown as ReturnType<typeof scanners.getScanner>);
+    (inquirerPrompts.checkbox as vi.Mock).mockResolvedValue(['trash']);
+    (inquirerPrompts.confirm as vi.Mock).mockResolvedValue(true);
 
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
 
@@ -306,7 +306,7 @@ describe('interactive command', () => {
   });
 
   it('should skip item selection when no items selected from risky category', async () => {
-    vi.mocked(scanners.runAllScans).mockResolvedValue({
+    (scanners.runAllScans as vi.Mock).mockResolvedValue({
       results: [
         {
           category: largeFilesCategory,
@@ -318,7 +318,7 @@ describe('interactive command', () => {
       totalItems: 1,
     });
 
-    vi.mocked(inquirerPrompts.checkbox)
+    (inquirerPrompts.checkbox as vi.Mock)
       .mockResolvedValueOnce(['large-files'])
       .mockResolvedValueOnce([]);
 
